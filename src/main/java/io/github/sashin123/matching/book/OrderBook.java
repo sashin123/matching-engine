@@ -62,5 +62,33 @@ public class OrderBook {
         }
     }
 
+    public Order peekBestOrder(Side side){
+
+        TreeMap<Long, PriceLevel> tree;
+        if (side == Side.BUY) {
+            tree = bids;
+        } else {
+            tree = asks;
+        }
+
+        if (tree.isEmpty()) {
+            return null;
+        }
+
+        return tree.firstEntry().getValue().peekFirst();
+
+
+    }
+
+    public Order removeBestOrder(Side side){
+
+        Order bestOrder = peekBestOrder(side);
+        if(bestOrder == null){
+            return null;
+        } else {
+            return cancel(bestOrder.getId());
+        }
+    }
+
 
 }
