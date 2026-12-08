@@ -48,7 +48,7 @@ public class Order {
         if (qty <= 0) {
             throw new IllegalArgumentException("Fill quantity must be positive, was " + qty);
         } else if (qty > remainingQuantity) {
-            throw new IllegalArgumentException("Fill of on order " + id + qty + " exceeds remaining quantity " + remainingQuantity);
+            throw new IllegalArgumentException("Fill of order id: " + id + " with quantity " + qty + " exceeds remaining quantity " + remainingQuantity);
         }
         remainingQuantity -= qty;
     }
