@@ -130,4 +130,23 @@ class OrderBookTest {
         assertNull(book.cancel(3));
 
     }
+    //Removes best order with the same price by taking the lower/earlier id
+    @Test
+    void removeBestOrderTakesEarliestAtSamePrice(){
+        //given
+        Order sell = new Order(1, Side.SELL, 5010, 100, 1);
+        Order sell2 = new Order(2, Side.SELL, 5010, 100, 2);
+        book.add(sell);
+        book.add(sell2);
+        //when
+        Order removed = book.removeBestOrder(Side.SELL);
+        Order next = book.peekBestOrder(Side.SELL);
+
+        //then
+        assertSame(sell, removed);
+        assertSame(sell2, next);
+
+
+
+    }
 }
