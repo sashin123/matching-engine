@@ -46,5 +46,21 @@ public class OrderBook {
 
     }
 
+    public Long bestBid(){
+        if (bids.isEmpty()) {
+            return null;
+        } else {
+            return bids.firstKey();
+        }
+    }
+
+    public Long bestAsk(){
+        if(asks.isEmpty()){
+            return null;
+        } else {
+            return asks.firstKey();
+        }
+    }
+
 
 }
