@@ -84,5 +84,14 @@ public class MatchingEngine {
 
         return events;
     }
+    public List<EngineEvent> cancel(long orderId){
+        Order result = theBook.cancel(orderId);
+        if(result == null){
+            return List.of(new EngineEvent.OrderRejected(orderId, UNKNOWN_ORDER));
+        }
+        return List.of(new EngineEvent.OrderCancelled(orderId, result.getRemainingQuantity()));
+
+
+    }
 
 }

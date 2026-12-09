@@ -7,8 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class MatchingEngineTest {
 
@@ -47,6 +46,24 @@ class MatchingEngineTest {
         assertInvariants();
     }
 
+    @Test
+    void cancelRemovesOrderAndSecondCancelIsRejected(){
+        //given
+        engine.submit(1, Side.SELL, 5010, 100);
+
+        //when
+        List<EngineEvent> first = engine.cancel(1);
+        List<EngineEvent> second = engine.cancel(1);
+
+        //then
+        assertEquals(List.of(new EngineEvent.OrderCancelled(1, 100)), first);
+        assertEquals(List.of(new EngineEvent.OrderRejected(1, RejectReason.UNKNOWN_ORDER)), second);
+        assertNull(engine.book().bestAsk());
+        assertInvariants();
+
+
+    }
+
 
     private void assertInvariants(){
         Long bid = engine.book().bestBid();
@@ -58,5 +75,6 @@ class MatchingEngineTest {
         }
         engine.book().checkInvariants();
     }
+
 
 }
