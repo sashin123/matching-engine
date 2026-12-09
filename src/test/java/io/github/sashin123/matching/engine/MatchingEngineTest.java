@@ -47,7 +47,7 @@ class MatchingEngineTest {
     }
 
     @Test
-    void cancelRemovesOrderAndSecondCancelIsRejected(){
+    void cancelRemovesOrderAndSecondCancelIsRejected() {
         //given
         engine.submit(1, Side.SELL, 5010, 100);
 
@@ -64,12 +64,95 @@ class MatchingEngineTest {
 
     }
 
+    @Test
+    void leftOverRestsInBook() {
+        //given
+        engine.submit(1, Side.SELL, 5010, 100);
+        engine.submit(2, Side.SELL, 5020, 100);
 
-    private void assertInvariants(){
+        //when
+        List<EngineEvent> events = engine.submit(43, Side.BUY, 5015, 250);
+
+        //then
+        List<EngineEvent> expected = List.of(
+                new EngineEvent.OrderAccepted(43, Side.BUY, 5015, 250),
+                new EngineEvent.TradeExecuted(43, 1, 5010, 100),
+                new EngineEvent.OrderRested(43, 150));
+
+        assertEquals(expected, events);
+        assertEquals(5015L, engine.book().bestBid());
+        assertEquals(5020L, engine.book().bestAsk());
+        assertInvariants();
+
+    }
+
+    @Test
+    void invalidQuantityRejected(){
+        //given: an empty engine(created in setUp)
+
+        //when
+        List<EngineEvent> events = engine.submit(1, Side.BUY, 5010, 0);
+
+        assertEquals(List.of(new EngineEvent.OrderRejected(1, RejectReason.INVALID_QUANTITY)), events);
+        assertNull(engine.book().bestBid());
+        assertInvariants();
+
+
+    }
+
+    @Test
+    void duplicateIdRejectedEvenAfterCancel(){
+        //given
+        engine.submit(1, Side.SELL, 5010, 100);
+        engine.cancel(1);
+
+        //when
+        List<EngineEvent> events = engine.submit(1, Side.SELL, 5020, 50);
+
+        //then
+        assertEquals(List.of(new EngineEvent.OrderRejected(1, RejectReason.DUPLICATE_ID)), events);
+        assertNull(engine.book().bestAsk());
+        assertInvariants();
+    }
+
+    @Test
+    void invalidPriceRejected(){
+        //given: an empty engine(created at setup)
+
+        //when
+        List<EngineEvent> events = engine.submit(1, Side.BUY, 0, 100);
+
+        // then
+        assertEquals(List.of(new EngineEvent.OrderRejected(1, RejectReason.INVALID_PRICE)), events);
+        assertNull(engine.book().bestBid());
+        assertInvariants();
+    }
+
+    @Test
+    void rejectedIdCanBeReused(){
+        //given
+        engine.submit(1, Side.BUY, 5010, 0);
+
+        //when
+        List<EngineEvent> events = engine.submit(1, Side.BUY, 5010, 100);
+
+        //then
+        assertEquals(List.of(
+                new EngineEvent.OrderAccepted(1, Side.BUY, 5010, 100),
+                new EngineEvent.OrderRested(1, 100)
+                ), events);
+
+        assertEquals(5010L, engine.book().bestBid());
+        assertInvariants();
+    }
+
+
+
+    private void assertInvariants() {
         Long bid = engine.book().bestBid();
         Long ask = engine.book().bestAsk();
 
-        if(bid != null && ask !=null){
+        if (bid != null && ask != null) {
             assertTrue(bid < ask, "book is crossed: bid " + bid + " >= ask " + ask);
 
         }
