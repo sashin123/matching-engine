@@ -91,41 +91,32 @@ public class OrderBook {
     }
 
     public void checkInvariants() {
-        int restingCount = 0;
-        for (PriceLevel bidLevel : bids.values()) {
-            if (bidLevel.isEmpty()) {
-                throw new IllegalStateException("empty price level on bids.");
-            }
+        int restingCount = checkSide(bids, "bids") + checkSide(asks, "asks");
 
-            for (Order order : bidLevel.orders()) {
-                if (order.getRemainingQuantity() <= 0) {
-                    throw new IllegalStateException("order " + order.getId() + " rests with quantity " + order.getRemainingQuantity());
-                }
-                if(index.get(order.getId()) != order) {
-                    throw new IllegalStateException("order " + order.getId() + " is in a level but not in the index.");
-                }
-                restingCount++;
-
-            }
-
-        }
-        for (PriceLevel askLevel : asks.values()) {
-            if (askLevel.isEmpty()) {
-                throw new IllegalStateException("empty price level on asks.");
-            }
-            for (Order order : askLevel.orders()){
-                if (order.getRemainingQuantity() <= 0){
-                    throw new IllegalStateException("order " + order.getId() + " rests with quantity " + order.getRemainingQuantity());
-                }
-                if (index.get(order.getId()) != order) {
-                    throw new IllegalStateException("order " + order.getId() + " is in a level but not in the index.");
-                }
-                restingCount++;
-            }
-        }
         if(restingCount != index.size()){
             throw new IllegalStateException("index has " + index.size() + " entries but " + restingCount + " orders rest in levels");
         }
+    }
+
+    private int checkSide(TreeMap<Long, PriceLevel> tree, String sideName){
+        int count = 0;
+        for(PriceLevel level : tree.values()){
+            if (level.isEmpty()){
+                throw new IllegalStateException("empty price level on " +
+                        sideName + ".");
+            }
+            for (Order order : level.orders()){
+                if(order.getRemainingQuantity() <= 0){
+                    throw new IllegalStateException("order " + order.getId() + " rests with quantity " + order.getRemainingQuantity());
+                }
+                if(index.get(order.getId()) != order){
+                    throw new IllegalStateException("order " + order.getId() + " is in a level but not in the index.");
+                }
+                count++;
+            }
+
+        }
+        return count;
     }
 }
 
