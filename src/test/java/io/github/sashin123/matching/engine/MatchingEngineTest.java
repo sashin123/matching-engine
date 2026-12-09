@@ -1,5 +1,6 @@
 package io.github.sashin123.matching.engine;
 
+import io.github.sashin123.matching.domain.Order;
 import io.github.sashin123.matching.domain.Side;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MatchingEngineTest {
 
@@ -37,5 +39,24 @@ class MatchingEngineTest {
                 new EngineEvent.TradeExecuted(42, 3, 5020, 100)   // Dave, partial: keeps 50
         );
         assertEquals(expected, events);
+
+        Order front = engine.book().peekBestOrder(Side.SELL);
+        assertEquals(3, front.getId());
+        assertEquals(50, front.getRemainingQuantity());
+
+        assertInvariants();
     }
+
+
+    private void assertInvariants(){
+        Long bid = engine.book().bestBid();
+        Long ask = engine.book().bestAsk();
+
+        if(bid != null && ask !=null){
+            assertTrue(bid < ask, "book is crossed: bid " + bid + " >= ask " + ask);
+
+        }
+        engine.book().checkInvariants();
+    }
+
 }

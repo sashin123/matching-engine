@@ -1,6 +1,8 @@
 package io.github.sashin123.matching.book;
 import io.github.sashin123.matching.domain.Order;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.NoSuchElementException;
 
@@ -34,6 +36,10 @@ public class PriceLevel {
 
     public boolean isEmpty() {
         return pLMap.isEmpty();
+    }
+
+    public Collection<Order> orders(){
+        return Collections.unmodifiableCollection(pLMap.values());
     }
 }
 

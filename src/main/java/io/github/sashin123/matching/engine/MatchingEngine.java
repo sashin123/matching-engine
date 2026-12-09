@@ -18,6 +18,10 @@ public class MatchingEngine {
     private final Set<Long> acceptedIds = new HashSet<>();
     private long nextSequenceNumber;
 
+    OrderBook book(){
+        return theBook;
+    }
+
     public List<EngineEvent> submit(long orderId, Side side, long price, int quantity){
         if (quantity <= 0){
             return List.of(new EngineEvent.OrderRejected(orderId, INVALID_QUANTITY));
