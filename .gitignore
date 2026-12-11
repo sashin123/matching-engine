@@ -4,3 +4,4 @@ target/
 .DS_Store
 CLAUDE.md
 Order Matching Engine Design Doc v2.md
+.claude/
