@@ -37,7 +37,7 @@ public final class Main {
                         System.out.println(e);
                     }
                 } catch (IllegalArgumentException | ArithmeticException e) {
-                    System.err.println("error: " + line + e.getMessage());
+                    System.err.println("error: " + line + " → " + e.getMessage());
                 }
             }
 
